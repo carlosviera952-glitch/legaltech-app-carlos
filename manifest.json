@@ -1,0 +1,18 @@
+{
+  "name": "LegalTech — Gestión Jurídica y Notarial",
+  "short_name": "LegalTech",
+  "description": "Gestión segura de casos, escrituras, inventario y honorarios en español de El Salvador.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#D4AF37",
+  "lang": "es-SV",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230F172A'/%3E%3Cpath d='M96 30v108M48 138h96M66 156h60M54 66h84M54 66l-18 39h36l-18-39zm84 0l-18 39h36l-18-39z' stroke='%23D4AF37' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
