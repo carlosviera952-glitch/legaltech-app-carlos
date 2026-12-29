@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es-SV" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+  <title>LegalTech — Gestión de Casos, Escrituras y Honorarios</title>
+  <meta name="description" content="Aplicación interactiva segura para abogados y notarías: acceso por usuario local, datos aislados por usuario, casos, escrituras, inventario y honorarios. Desarrollado por LatamTech." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M32 10v36M16 46h32M22 52h20M18 22h28M18 22l-6 13h12l-6-13zm28 0l-6 13h12l-6-13z' stroke='%23D4AF37' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <!-- Particle burst canvas for game-feel celebrations -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Wax seal stamp overlay animation -->
+  <div id="stamp-overlay" class="stamp-overlay" aria-hidden="true">
+    <div class="wax-seal">
+      <div class="wax-seal-ring">
+        <svg viewBox="0 0 64 64" class="wax-icon" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 33l8 8 16-18" />
+        </svg>
+        <span id="stamp-label" class="wax-label">COMPLETADA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Login / Registration Gate (blocks app until authenticated) -->
+  <section id="auth-screen" class="auth-screen" aria-label="Inicio de sesión">
+    <button type="button" class="icon-btn auth-theme-btn" id="auth-theme-toggle" title="Cambiar tema Oscuro / Marfil" aria-label="Cambiar tema">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+    </button>
+
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark auth-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 5v22M9 27h18M12 31h12M7 12h22" />
+            <path d="M7 12l-3.5 7.5a3.5 3.5 0 007 0L7 12zM29 12l-3.5 7.5a3.5 3.5 0 007 0L29 12z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="auth-title">LegalTech</h1>
+          <p class="auth-sub">Acceso local seguro · Datos aislados por usuario</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs auth-tabs-3" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Iniciar sesión</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Crear usuario</button>
+        <button type="button" class="auth-tab" data-auth-tab="changepw">Cambiar clave</button>
+      </div>
+
+      <div id="auth-error" class="auth-alert auth-alert-error" hidden></div>
+      <div id="auth-info" class="auth-alert auth-alert-info" hidden></div>
+
+      <!-- LOGIN FORM -->
+      <form id="auth-login-form" class="auth-form" autocomplete="on">
+        <div id="auth-quick-users" class="auth-quick-users" hidden></div>
+        <div class="field">
+          <label for="login-user">Usuario o correo electrónico</label>
+          <input type="text" id="login-user" required autocomplete="username" placeholder="Ej. lic.morales" />
+        </div>
+        <div class="field">
+          <label for="login-pass">Contraseña</label>
+          <div class="pw-wrap">
+            <input type="password" id="login-pass" required autocomplete="current-password" placeholder="Ingresá tu contraseña" />
+            <button type="button" class="pw-eye" data-toggle-pw="login-pass" title="Mostrar/ocultar">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary auth-submit" id="btn-login-submit">Entrar a LegalTech</button>
+      </form>
+
+      <!-- REGISTER LOCAL USER FORM -->
+      <form id="auth-register-form" class="auth-form" hidden autocomplete="off">
+        <div class="field">
+          <label for="reg-name">Nombre completo *</label>
+          <input type="text" id="reg-name" required placeholder="Ej. Lic. Ana Martínez" />
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="reg-user">Usuario *</label>
+            <input type="text" id="reg-user" required placeholder="Ej. ana.martinez" />
+          </div>
+          <div class="field">
+            <label for="reg-email">Correo (opcional)</label>
+            <input type="email" id="reg-email" placeholder="ana@oficina.sv" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="reg-pass">Contraseña * (mín. 8 caracteres, letras y números)</label>
+          <div class="pw-wrap">
+            <input type="password" id="reg-pass" required minlength="8" autocomplete="new-password" placeholder="Creá una contraseña segura" />
+            <button type="button" class="pw-eye" data-toggle-pw="reg-pass" title="Mostrar/ocultar">👁</button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-strength-track"><div id="reg-pw-bar" class="pw-strength-fill"></div></div>
+            <span id="reg-pw-label">Seguridad: —</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="reg-pass-2">Confirmar contraseña *</label>
+          <input type="password" id="reg-pass-2" required minlength="8" autocomplete="new-password" placeholder="Repetí tu contraseña" />
+        </div>
+        <button type="submit" class="btn btn-primary auth-submit" id="btn-reg-submit">Crear cuenta y entrar</button>
+      </form>
+
+      <!-- CHANGE PASSWORD FORM (FROM LOGIN SCREEN) -->
+      <form id="auth-changepw-form" class="auth-form" hidden autocomplete="off">
+        <div class="field">
+          <label for="acpw-user">Usuario o correo electrónico *</label>
+          <input type="text" id="acpw-user" required autocomplete="username" placeholder="Ej. lic.morales" />
+        </div>
+        <div class="field">
+          <label for="acpw-current">Contraseña actual *</label>
+          <div class="pw-wrap">
+            <input type="password" id="acpw-current" required autocomplete="current-password" placeholder="Tu contraseña actual" />
+            <button type="button" class="pw-eye" data-toggle-pw="acpw-current" title="Mostrar/ocultar">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="acpw-new">Nueva contraseña * (mín. 8, letras y números)</label>
+          <div class="pw-wrap">
+            <input type="password" id="acpw-new" required minlength="8" autocomplete="new-password" placeholder="Escribí tu nueva contraseña" />
+            <button type="button" class="pw-eye" data-toggle-pw="acpw-new" title="Mostrar/ocultar">👁</button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-strength-track"><div id="acpw-pw-bar" class="pw-strength-fill"></div></div>
+            <span id="acpw-pw-label">Seguridad: —</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="acpw-new-2">Confirmar nueva contraseña *</label>
+          <input type="password" id="acpw-new-2" required minlength="8" autocomplete="new-password" placeholder="Repetí la nueva contraseña" />
+        </div>
+        <button type="submit" class="btn btn-primary auth-submit" id="btn-acpw-submit">Actualizar contraseña</button>
+      </form>
+
+      <div class="auth-security-foot">
+        <span>🛡️ PBKDF2-SHA256 (600k)</span>
+        <span>🔐 Datos aislados por usuario</span>
+        <span>🔒 Cifrado AES-HMAC</span>
+      </div>
+
+      <p class="dev-credit">Desarrollado por LatamTech</p>
+    </div>
+  </section>
+
+  <div class="app-shell" id="app-shell" hidden>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 5v22M9 27h18M12 31h12M7 12h22" />
+            <path d="M7 12l-3.5 7.5a3.5 3.5 0 007 0L7 12zM29 12l-3.5 7.5a3.5 3.5 0 007 0L29 12z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">LegalTech</span>
+          <span class="brand-sub" id="sidebar-firm-name">Oficina Jurídica y Notarial</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-new-sidebar" id="btn-new-sidebar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Nuevo Registro</span>
+        <kbd>N</kbd>
+      </button>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Resumen</span>
+        </button>
+        <button class="nav-item" data-view="records" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
+          <span>Casos y Escrituras</span>
+          <span class="nav-badge" id="nav-badge-pending">0</span>
+        </button>
+        <button class="nav-item" data-view="inventory" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+          <span>Inventario</span>
+          <span class="nav-badge nav-badge-muted" id="nav-badge-inventory">0</span>
+        </button>
+        <button class="nav-item" data-view="pricing" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
+          <span>Tarifario</span>
+        </button>
+        <button class="nav-item" data-view="finance" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          <span>Finanzas</span>
+        </button>
+        <button class="nav-item" data-view="achievements" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+          <span>Logros</span>
+        </button>
+      </nav>
+
+      <!-- Rank Widget inside Sidebar -->
+      <div class="sidebar-rank" id="sidebar-rank-card" role="button" tabindex="0" title="Ver progreso y logros">
+        <div class="rank-top">
+          <span class="rank-badge-icon" id="sidebar-rank-icon">⚖️</span>
+          <div class="rank-meta">
+            <span class="rank-label">Rango actual</span>
+            <strong class="rank-title" id="sidebar-rank-title">Asociado</strong>
+          </div>
+          <span class="rank-level" id="sidebar-rank-lvl">Nv. 1</span>
+        </div>
+        <div class="xp-bar">
+          <div class="xp-bar-fill" id="sidebar-xp-fill" style="width: 30%"></div>
+        </div>
+        <div class="rank-foot">
+          <span id="sidebar-xp-text">0 / 500 XP</span>
+          <span id="sidebar-streak">🔥 0</span>
+        </div>
+      </div>
+
+      <!-- Active User Pill -->
+      <div class="sidebar-user" id="sidebar-user-card">
+        <div class="user-avatar" id="sidebar-user-avatar">U</div>
+        <div class="user-meta">
+          <strong class="user-name" id="sidebar-user-name">Usuario</strong>
+          <span class="user-handle" id="sidebar-user-handle">@local</span>
+        </div>
+        <button class="icon-btn icon-btn-sm" id="btn-open-pw-change" type="button" title="Cambiar contraseña" aria-label="Cambiar contraseña">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3"/></svg>
+        </button>
+        <button class="icon-btn icon-btn-sm" id="btn-logout" type="button" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="icon-btn" id="btn-sound" type="button" title="Activar/Desactivar sonido (M)" aria-label="Sonido">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-theme" type="button" title="Cambiar tema Oscuro / Marfil (T)" aria-label="Cambiar tema">
+          <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-export-quick" type="button" title="Exportar CSV (Excel)" aria-label="Exportar CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-settings" type="button" title="Configuración y respaldos" aria-label="Configuración">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="btn-mobile-menu" type="button" aria-label="Menú">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="page-title">Resumen Ejecutivo</h1>
+            <p class="page-subtitle" id="page-subtitle">Control integral de tus casos, escrituras y honorarios</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="global-search" placeholder="Buscar cliente, folio, escritura..." autocomplete="off" />
+            <kbd>/</kbd>
+          </div>
+          <button class="btn btn-primary btn-top-new" id="btn-new-top" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Agregar</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <div class="content-wrap">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view active"></section>
+
+        <!-- VIEW 2: RECORDS (LIST & KANBAN) -->
+        <section id="view-records" class="view"></section>
+
+        <!-- VIEW 2.5: INVENTORY (FILES + BLANK PRICE INPUTS) -->
+        <section id="view-inventory" class="view"></section>
+
+        <!-- VIEW 3: PRICING / TARIFARIO -->
+        <section id="view-pricing" class="view"></section>
+
+        <!-- VIEW 4: FINANCE -->
+        <section id="view-finance" class="view"></section>
+
+        <!-- VIEW 5: ACHIEVEMENTS -->
+        <section id="view-achievements" class="view"></section>
+      </div>
+
+      <footer class="app-footer">Desarrollado por LatamTech</footer>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Navegación móvil">
+    <button class="mobile-nav-item active" data-view="dashboard" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Resumen</span>
+    </button>
+    <button class="mobile-nav-item" data-view="records" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
+      <span>Expedientes</span>
+    </button>
+    <button class="mobile-nav-fab" id="btn-mobile-new" type="button" aria-label="Nuevo registro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="mobile-nav-item" data-view="inventory" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      <span>Inventario</span>
+    </button>
+    <button class="mobile-nav-item" data-view="finance" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      <span>Finanzas</span>
+    </button>
+  </nav>
+
+  <!-- Slide-over Modal for Create/Edit Record -->
+  <div class="drawer-backdrop" id="record-backdrop" hidden></div>
+  <aside class="drawer" id="record-drawer" aria-hidden="true" role="dialog" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div>
+        <span class="drawer-folio" id="drawer-folio">ESC-2026-001</span>
+        <h2 id="drawer-title">Nueva Escritura o Caso</h2>
+      </div>
+      <div class="drawer-header-actions">
+        <button class="icon-btn" id="btn-print-record" type="button" title="Imprimir recibo / carátula" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-duplicate-record" type="button" title="Duplicar registro" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-delete-record" type="button" title="Eliminar registro" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-close-drawer" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <form id="record-form" class="drawer-body">
+      <!-- Type Segmented Switch -->
+      <div class="segmented" role="group" aria-label="Tipo de registro">
+        <button type="button" class="seg-btn active" data-type="escritura">📜 Escritura</button>
+        <button type="button" class="seg-btn" data-type="caso">⚖️ Caso Jurídico</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field col-2">
+          <label for="f-title">Título o asunto *</label>
+          <input type="text" id="f-title" required placeholder="Ej. Compraventa inmueble Col. Escalón" />
+        </div>
+
+        <div class="field">
+          <label for="f-category">Categoría (auto-sugiere precio)</label>
+          <select id="f-category"></select>
+        </div>
+
+        <div class="field">
+          <label for="f-folio">Número de folio / escritura</label>
+          <input type="text" id="f-folio" placeholder="ESC-2026-001" />
+        </div>
+
+        <div class="field col-2">
+          <label for="f-client">Cliente / Compareciente *</label>
+          <input type="text" id="f-client" required placeholder="Nombre completo o razón social" />
+        </div>
+
+        <div class="field">
+          <label for="f-phone">Teléfono</label>
+          <input type="text" id="f-phone" placeholder="Ej. +503 7890-1234" />
+        </div>
+
+        <div class="field">
+          <label for="f-email">Correo electrónico</label>
+          <input type="email" id="f-email" placeholder="cliente@correo.sv" />
+        </div>
+
+        <div class="field">
+          <label for="f-date">Fecha de apertura</label>
+          <input type="date" id="f-date" />
+        </div>
+
+        <div class="field">
+          <label for="f-deadline">Fecha límite / firma</label>
+          <input type="date" id="f-deadline" />
+        </div>
+
+        <div class="field">
+          <label for="f-status">Estado del trámite</label>
+          <select id="f-status">
+            <option value="en_proceso">En proceso</option>
+            <option value="por_firmar">Por firmar / Audiencia</option>
+            <option value="completado">Completado ✓</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-priority">Prioridad</label>
+          <select id="f-priority">
+            <option value="normal">Normal</option>
+            <option value="alta">Alta</option>
+            <option value="urgente">Urgente</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Honorarios / Precio Block -->
+      <div class="price-box">
+        <div class="price-box-head">
+          <span>💰 Honorarios y Cobro</span>
+          <button type="button" class="link-btn" id="btn-apply-preset">Usar tarifa base</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-price">Precio / Honorarios *</label>
+            <div class="input-money">
+              <span class="money-symbol" id="f-currency-sym">$</span>
+              <input type="number" id="f-price" min="0" step="any" placeholder="0.00" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-paid">Monto cobrado</label>
+            <div class="input-money">
+              <span class="money-symbol" id="f-currency-sym-2">$</span>
+              <input type="number" id="f-paid" min="0" step="any" placeholder="0.00" />
+            </div>
+          </div>
+        </div>
+        <div class="quick-pay-row">
+          <button type="button" class="chip-btn" id="btn-pay-zero">Pendiente (0%)</button>
+          <button type="button" class="chip-btn" id="btn-pay-half">Anticipo (50%)</button>
+          <button type="button" class="chip-btn chip-emerald" id="btn-pay-full">Pagado (100%)</button>
+          <label class="iva-check">
+            <input type="checkbox" id="f-include-iva" />
+            <span>Mostrar con IVA (<span id="f-iva-rate">13</span>%)</span>
+          </label>
+        </div>
+        <div class="price-summary" id="price-summary">
+          <span>Total: <strong id="sum-total">$0</strong></span>
+          <span>Saldo pendiente: <strong id="sum-balance">$0</strong></span>
+        </div>
+      </div>
+
+      <!-- Interactive Sub-steps Checklist -->
+      <div class="checklist-box">
+        <div class="checklist-head">
+          <span>📋 Etapas / Trámites</span>
+          <span class="checklist-pct" id="checklist-pct">0%</span>
+        </div>
+        <div class="mini-progress"><div class="mini-progress-fill" id="checklist-bar" style="width:0%"></div></div>
+        <div class="checklist-items" id="checklist-items"></div>
+        <div class="checklist-add">
+          <input type="text" id="new-step-input" placeholder="Añadir diligencia (ej. Inscripción en CNR)..." />
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-step">Añadir</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-notes">Notas y observaciones</label>
+        <textarea id="f-notes" rows="3" placeholder="N.° de matrícula CNR, juzgado, observaciones, documentos pendientes..."></textarea>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-drawer">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-record">Guardar Registro</button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <div class="modal" role="dialog" aria-labelledby="settings-title">
+      <div class="modal-header">
+        <h2 id="settings-title">Configuración y Respaldos</h2>
+        <button class="icon-btn" id="btn-close-settings" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field col-2">
+            <label for="s-firm">Nombre de la oficina jurídica / notaría</label>
+            <input type="text" id="s-firm" placeholder="Ej. Oficina Jurídica y Notarial — El Salvador" />
+          </div>
+          <div class="field">
+            <label for="s-lawyer">Abogado y Notario / Titular</label>
+            <input type="text" id="s-lawyer" placeholder="Ej. Lic. Alejandro Morales" />
+          </div>
+          <div class="field">
+            <label for="s-currency">Moneda</label>
+            <select id="s-currency">
+              <option value="USD">USD — Dólar (El Salvador) ($)</option>
+              <option value="EUR">EUR — Euro (€)</option>
+              <option value="GTQ">GTQ — Quetzal (Q)</option>
+              <option value="HNL">HNL — Lempira (L)</option>
+              <option value="CRC">CRC — Colón Costarricense (₡)</option>
+              <option value="MXN">MXN — Peso Mexicano ($)</option>
+              <option value="COP">COP — Peso Colombiano ($)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="s-goal">Meta mensual de honorarios</label>
+            <input type="number" id="s-goal" min="0" step="any" />
+          </div>
+          <div class="field">
+            <label for="s-iva">IVA / Impuesto por defecto (%)</label>
+            <input type="number" id="s-iva" min="0" max="50" step="0.5" />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3 class="settings-sub">Datos base / saldos iniciales (editables)</h3>
+        <p class="settings-note">Se suman automáticamente a los casos y escrituras que registrés. Dejalos en <strong>0</strong> si empezás desde cero.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="s-base-deeds">Escrituras completadas previas</label>
+            <input type="number" id="s-base-deeds" min="0" step="1" />
+          </div>
+          <div class="field">
+            <label for="s-base-cases">Casos cerrados previos</label>
+            <input type="number" id="s-base-cases" min="0" step="1" />
+          </div>
+          <div class="field">
+            <label for="s-base-billed">Honorarios facturados previos</label>
+            <input type="number" id="s-base-billed" min="0" step="any" />
+          </div>
+          <div class="field">
+            <label for="s-base-paid">Cobros recibidos previos</label>
+            <input type="number" id="s-base-paid" min="0" step="any" />
+          </div>
+          <div class="field col-2">
+            <label for="s-base-debt">Deuda / saldo pendiente previo</label>
+            <input type="number" id="s-base-debt" min="0" step="any" />
+          </div>
+        </div>
+
+        <div class="settings-switches">
+          <label class="switch-row">
+            <span>Efectos de sonido interactivos (sello, moneda, clic)</span>
+            <input type="checkbox" id="s-sound" />
+          </label>
+          <label class="switch-row">
+            <span>Celebración visual (sello de cera y partículas)</span>
+            <input type="checkbox" id="s-fx" />
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3 class="settings-sub">Seguridad y sesión</h3>
+        <div class="form-grid">
+          <div class="field col-2">
+            <label for="s-autolock">Auto-bloqueo por inactividad</label>
+            <select id="s-autolock">
+              <option value="0">Desactivado</option>
+              <option value="5">5 minutos</option>
+              <option value="15">15 minutos (recomendado)</option>
+              <option value="30">30 minutos</option>
+              <option value="60">60 minutos</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="change-pw-box" class="sec-box">
+          <div class="sec-box-head">
+            <span>🔑 Cambiar contraseña local</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cp-current">Contraseña actual</label>
+              <input type="password" id="cp-current" autocomplete="current-password" placeholder="••••••••" />
+            </div>
+            <div class="field">
+              <label for="cp-new">Nueva contraseña (mín. 8)</label>
+              <input type="password" id="cp-new" autocomplete="new-password" placeholder="Letras y números" />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-change-pw">Actualizar contraseña</button>
+          </div>
+        </div>
+
+        <div id="sec-info-strip" class="settings-note" style="margin:0"></div>
+        <div id="audit-log-wrap" class="audit-wrap" hidden>
+          <div class="audit-head"><strong>Registro reciente de seguridad</strong></div>
+          <div id="audit-log-list" class="audit-list"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3 class="settings-sub">Datos y portabilidad</h3>
+        <div class="data-actions">
+          <button type="button" class="btn btn-secondary" id="btn-export-json">💾 Respaldar JSON</button>
+          <button type="button" class="btn btn-secondary" id="btn-import-json">📂 Restaurar JSON</button>
+          <input type="file" id="import-file-input" accept=".json" hidden />
+          <button type="button" class="btn btn-secondary" id="btn-export-csv">📊 Exportar CSV (Excel)</button>
+          <button type="button" class="btn btn-secondary" id="btn-load-demo">🔄 Cargar ejemplos</button>
+          <button type="button" class="btn btn-danger" id="btn-clear-all">🗑️ Poner todo en 0</button>
+        </div>
+        <p class="shortcuts-hint">
+          <strong>Atajos:</strong> <kbd>N</kbd> Nuevo · <kbd>/</kbd> Buscar · <kbd>1-6</kbd> Vistas · <kbd>T</kbd> Tema · <kbd>M</kbd> Sonido · <kbd>Esc</kbd> Cerrar
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btn-save-settings">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Edit Modal: Price / Paid / Debt -->
+  <div class="modal-backdrop" id="payment-modal" hidden>
+    <div class="modal modal-compact" role="dialog" aria-labelledby="pay-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="drawer-folio" id="pay-modal-folio">ESC-2026-001</span>
+          <h2 id="pay-modal-title">Editar precio, cobro y deuda</h2>
+        </div>
+        <button class="icon-btn" id="btn-close-pay-modal" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="pay-modal-form" class="modal-body">
+        <p id="pay-modal-rec-name" class="settings-note" style="margin:0"></p>
+        <div class="form-grid">
+          <div class="field col-2">
+            <label for="pm-price">Precio total / Honorarios</label>
+            <div class="input-money">
+              <span class="money-symbol" id="pm-sym-1">$</span>
+              <input type="number" id="pm-price" min="0" step="any" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="pm-paid">Cobrado / Abonado</label>
+            <div class="input-money">
+              <span class="money-symbol" id="pm-sym-2">$</span>
+              <input type="number" id="pm-paid" min="0" step="any" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="pm-debt">Deuda / Saldo pendiente</label>
+            <div class="input-money">
+              <span class="money-symbol" id="pm-sym-3">$</span>
+              <input type="number" id="pm-debt" min="0" step="any" required />
+            </div>
+          </div>
+        </div>
+        <div class="quick-pay-row">
+          <button type="button" class="chip-btn" id="pm-btn-zero">Todo a deuda (0%)</button>
+          <button type="button" class="chip-btn" id="pm-btn-half">Anticipo 50%</button>
+          <button type="button" class="chip-btn chip-emerald" id="pm-btn-full">Pagado 100%</button>
+        </div>
+        <div class="modal-footer" style="padding:12px 0 0;border-top:1px solid var(--border-subtle)">
+          <button type="button" class="btn btn-secondary" id="pm-btn-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar montos</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printable Receipt / Report Area -->
+  <div id="print-area" class="print-only"></div>
+
+  <!-- Toast Container (with Undo support) -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Chart Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+
+  <!-- Ordered classic scripts so it works both via file:// double-click and http:// -->
+  <script src="audio.js?v=7"></script>
+  <script src="data.js?v=7"></script>
+  <script src="charts.js?v=7"></script>
+  <script src="auth.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+</body>
+</html>
