@@ -2988,6 +2988,44 @@
       }
     });
 
+    const btnDemoLogin = document.getElementById("btn-demo-login");
+    if (btnDemoLogin) {
+      btnDemoLogin.addEventListener("click", async () => {
+        showAuthAlert("", "");
+        btnDemoLogin.disabled = true;
+        btnDemoLogin.textContent = "Preparando entorno demo...";
+        try {
+          const demoUser = "demo.legaltech";
+          const demoPass = "Demo2026!";
+          let res = await window.LexAuth.loginLocal(demoUser, demoPass);
+          if (!res || !res.ok) {
+            res = await window.LexAuth.registerLocal({
+              displayName: "Lic. Carlos Viera (Demo)",
+              username: demoUser,
+              email: "demo@legaltech.sv",
+              password: demoPass
+            });
+          }
+          if (!res || !res.ok) {
+            showAuthAlert("error", (res && res.error) || "No se pudo iniciar el modo demo.");
+            return;
+          }
+          await enterAuthenticatedSession(res.user);
+          const hasData = (state.records.cases && state.records.cases.length > 0) ||
+                          (state.records.deeds && state.records.deeds.length > 0);
+          if (!hasData && window.LexData && typeof window.LexData.createSampleRecords === "function") {
+            state.records = window.LexData.createSampleRecords();
+            await saveState();
+            renderAll();
+          }
+          toast("Modo demostración listo con datos de ejemplo.", "success");
+        } finally {
+          btnDemoLogin.disabled = false;
+          btnDemoLogin.textContent = "Explorar con datos de demostración";
+        }
+      });
+    }
+
     document.getElementById("auth-register-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       showAuthAlert("", "");
